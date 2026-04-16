@@ -1,0 +1,572 @@
+{% liquid
+  assign featured_product = all_products[section.settings.product]
+  assign current_variant = featured_product.selected_or_first_available_variant
+%}
+
+<section class="featured-bag-spotlight" id="featured-bag-spotlight-{{ section.id }}">
+  <div class="featured-bag-spotlight__inner">
+    <div class="featured-bag-spotlight__main">
+      <div class="featured-bag-spotlight__media">
+        <div class="featured-bag-spotlight__media-stage">
+          {% if section.settings.show_featured_badge %}
+            <span class="featured-bag-spotlight__badge">
+              {{ section.settings.featured_badge_label }}
+            </span>
+          {% endif %}
+
+          {% if section.settings.image != blank %}
+            {{
+              section.settings.image
+              | image_url: width: 1600
+              | image_tag:
+                class: 'featured-bag-spotlight__image',
+                loading: 'lazy',
+                widths: '480, 720, 960, 1200, 1600',
+                alt: section.settings.image.alt | escape
+            }}
+          {% elsif featured_product.featured_image %}
+            {{
+              featured_product.featured_image
+              | image_url: width: 1600
+              | image_tag:
+                class: 'featured-bag-spotlight__image',
+                loading: 'lazy',
+                widths: '480, 720, 960, 1200, 1600',
+                alt: featured_product.featured_image.alt | escape
+            }}
+          {% else %}
+            <div class="featured-bag-spotlight__image-placeholder">Add a product image</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="featured-bag-spotlight__content">
+        <div class="featured-bag-spotlight__header">
+          <span class="featured-bag-spotlight__label">
+            {{ section.settings.label }}
+          </span>
+
+          <div class="featured-bag-spotlight__title-row">
+            <h2 class="featured-bag-spotlight__title">
+              {% if section.settings.title != blank %}
+                {{ section.settings.title }}
+              {% elsif featured_product %}
+                {{ featured_product.title }}
+              {% else %}
+                House Espresso
+              {% endif %}
+            </h2>
+
+            <p class="featured-bag-spotlight__price" data-price>
+              {% if current_variant %}
+                {{ current_variant.price | money }}
+              {% elsif section.settings.price != blank %}
+                {{ section.settings.price }}
+              {% else %}
+                $24
+              {% endif %}
+            </p>
+          </div>
+
+          {% if section.settings.tagline != blank %}
+            <p class="featured-bag-spotlight__tagline">
+              {{ section.settings.tagline }}
+            </p>
+          {% endif %}
+        </div>
+
+        {% if featured_product and featured_product.variants.size > 1 %}
+          <div class="featured-bag-spotlight__variant-group" data-variant-group>
+            <p class="featured-bag-spotlight__meta-label">Select option</p>
+            <div class="featured-bag-spotlight__variant-buttons">
+              {% for variant in featured_product.variants %}
+                <button
+                  type="button"
+                  class="featured-bag-spotlight__variant-button{% if variant.id == current_variant.id %} is-active{% endif %}"
+                  data-variant-button
+                  data-variant-id="{{ variant.id }}"
+                  data-variant-price="{{ variant.price | money | escape }}"
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  {{ variant.title }}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <dl class="featured-bag-spotlight__meta-list">
+          {% if section.settings.notes != blank %}
+            <div class="featured-bag-spotlight__meta-row">
+              <dt class="featured-bag-spotlight__meta-label">Notes</dt>
+              <dd class="featured-bag-spotlight__meta-value">{{ section.settings.notes }}</dd>
+            </div>
+          {% endif %}
+
+          {% if section.settings.best_for != blank %}
+            <div class="featured-bag-spotlight__meta-row">
+              <dt class="featured-bag-spotlight__meta-label">Best for</dt>
+              <dd class="featured-bag-spotlight__meta-value">{{ section.settings.best_for }}</dd>
+            </div>
+          {% endif %}
+
+          {% if section.settings.roast_size != blank %}
+            <div class="featured-bag-spotlight__meta-row">
+              <dt class="featured-bag-spotlight__meta-label">Roast / Size</dt>
+              <dd class="featured-bag-spotlight__meta-value">{{ section.settings.roast_size }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+
+        <div class="featured-bag-spotlight__purchase">
+          <div class="featured-bag-spotlight__quantity-wrap">
+            <label class="featured-bag-spotlight__meta-label" for="featured-bag-qty-{{ section.id }}">
+              Quantity
+            </label>
+            <select id="featured-bag-qty-{{ section.id }}" class="featured-bag-spotlight__quantity" data-quantity>
+              {% for i in (1..10) %}
+                <option value="{{ i }}">{{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="featured-bag-spotlight__add"
+            data-add-to-cart
+            {% unless current_variant and current_variant.available %}disabled{% endunless %}
+          >
+            <span data-add-label>Add to Cart</span>
+          </button>
+
+          {% if section.settings.details_link != blank %}
+            <a href="{{ section.settings.details_link }}" class="featured-bag-spotlight__details-link">
+              {{ section.settings.details_label }}
+            </a>
+          {% elsif featured_product %}
+            <a href="{{ featured_product.url }}" class="featured-bag-spotlight__details-link">
+              {{ section.settings.details_label }}
+            </a>
+          {% endif %}
+        </div>
+
+        <input
+          type="hidden"
+          value="{% if current_variant %}{{ current_variant.id }}{% endif %}"
+          data-current-variant
+        >
+      </div>
+    </div>
+
+    {% if section.settings.brand_note != blank %}
+      <div class="featured-bag-spotlight__brand-note">
+        <p>{{ section.settings.brand_note }}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #featured-bag-spotlight-{{ section.id }} {
+    --featured-bag-black: var(--mob-black, #0a0a0a);
+    --featured-bag-red: var(--mob-red, #d91f26);
+    --featured-bag-paper: var(--paper-white, #f5f2ec);
+    --featured-bag-warm: var(--warm-concrete, #e6e1d8);
+    --featured-bag-muted: var(--steel-gray, #8c857c);
+    --featured-bag-border: var(--border-warm, rgba(10, 10, 10, 0.12));
+    background: var(--featured-bag-paper);
+    color: var(--featured-bag-black);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 56px 16px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__main {
+    display: grid;
+    gap: 32px;
+    align-items: start;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__media-stage {
+    position: relative;
+    background: var(--featured-bag-warm);
+    min-height: 420px;
+    padding: 24px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 12px;
+    background: rgba(245, 242, 236, 0.92);
+    color: var(--featured-bag-black);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__image,
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__image-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 372px;
+    object-fit: contain;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__content {
+    display: grid;
+    gap: 28px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__label,
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__meta-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__label {
+    margin-bottom: 12px;
+    color: var(--featured-bag-muted);
+    padding: 8px 12px;
+    background: rgba(10, 10, 10, 0.04);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__title-row {
+    display: grid;
+    gap: 12px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__title {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 40px);
+    line-height: 0.95;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__price {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--featured-bag-black);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__tagline {
+    margin: 14px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: rgba(38, 35, 32, 0.82);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__variant-group,
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__meta-list,
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__purchase {
+    display: grid;
+    gap: 14px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__variant-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__variant-button {
+    border: 1px solid var(--featured-bag-border);
+    background: transparent;
+    color: var(--featured-bag-black);
+    padding: 11px 14px;
+    font: inherit;
+    cursor: pointer;
+    transition: 160ms ease;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__variant-button.is-active {
+    border-color: var(--featured-bag-black);
+    background: var(--featured-bag-black);
+    color: var(--featured-bag-paper);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__variant-button[disabled] {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__meta-list {
+    border-top: 1px solid var(--featured-bag-border);
+    border-bottom: 1px solid var(--featured-bag-border);
+    padding: 18px 0;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__meta-row {
+    display: grid;
+    gap: 6px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__meta-value {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__quantity-wrap {
+    display: grid;
+    gap: 8px;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__quantity {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--featured-bag-border);
+    background: #fff;
+    color: var(--featured-bag-black);
+    font: inherit;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__add {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    background: var(--featured-bag-black);
+    color: var(--featured-bag-paper);
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 160ms ease;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__add:hover {
+    background: var(--featured-bag-red);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__add[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__details-link {
+    color: var(--featured-bag-black);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__details-link:hover {
+    color: var(--featured-bag-red);
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__brand-note {
+    max-width: 760px;
+    margin: 28px auto 0;
+    text-align: center;
+  }
+
+  #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__brand-note p {
+    margin: 0;
+    color: rgba(38, 35, 32, 0.72);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  @media screen and (min-width: 990px) {
+    #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__inner {
+      padding: 80px 24px;
+    }
+
+    #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__main {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__media-stage {
+      min-height: 100%;
+      padding: 40px;
+    }
+
+    #featured-bag-spotlight-{{ section.id }} .featured-bag-spotlight__title-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+<\/style>
+
+<script>
+  (() => {
+    const root = document.getElementById('featured-bag-spotlight-{{ section.id }}');
+    if (!root) return;
+
+    const addButton = root.querySelector('[data-add-to-cart]');
+    const addLabel = root.querySelector('[data-add-label]');
+    const quantityInput = root.querySelector('[data-quantity]');
+    const currentVariantInput = root.querySelector('[data-current-variant]');
+    const priceNode = root.querySelector('[data-price]');
+    const variantButtons = root.querySelectorAll('[data-variant-button]');
+
+    variantButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+
+        variantButtons.forEach((item) => item.classList.remove('is-active'));
+        button.classList.add('is-active');
+
+        if (currentVariantInput) currentVariantInput.value = button.dataset.variantId || '';
+        if (priceNode && button.dataset.variantPrice) priceNode.textContent = button.dataset.variantPrice;
+      });
+    });
+
+    if (!addButton) return;
+
+    addButton.addEventListener('click', async () => {
+      const variantId = currentVariantInput?.value;
+      const quantity = Number(quantityInput?.value || 1);
+      if (!variantId) return;
+
+      const initialLabel = addLabel?.textContent || 'Add to Cart';
+      addButton.disabled = true;
+      if (addLabel) addLabel.textContent = 'Adding...';
+
+      try {
+        const response = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            id: Number(variantId),
+            quantity
+          })
+        });
+
+        if (!response.ok) throw new Error('Cart add failed');
+
+        if (addLabel) addLabel.textContent = 'Added ✓';
+        window.setTimeout(() => {
+          if (addLabel) addLabel.textContent = initialLabel;
+          addButton.disabled = false;
+        }, 1600);
+      } catch (error) {
+        if (addLabel) addLabel.textContent = 'Try again';
+        window.setTimeout(() => {
+          if (addLabel) addLabel.textContent = initialLabel;
+          addButton.disabled = false;
+        }, 1800);
+      }
+    });
+  })();
+<\/script>
+
+{% schema %}
+{
+  "name": "Featured Bag Spotlight",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Override image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_badge",
+      "label": "Show featured badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "featured_badge_label",
+      "label": "Featured badge label",
+      "default": "Featured"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Section label",
+      "default": "FEATURED BAG"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Override title",
+      "default": "HOUSE ESPRESSO"
+    },
+    {
+      "type": "text",
+      "id": "price",
+      "label": "Fallback price",
+      "default": "$24"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Balanced, familiar, built for the house bar."
+    },
+    {
+      "type": "text",
+      "id": "notes",
+      "label": "Notes",
+      "default": "Chocolate, toasted nuts, brown sugar"
+    },
+    {
+      "type": "text",
+      "id": "best_for",
+      "label": "Best for",
+      "default": "Espresso, moka pot, drip"
+    },
+    {
+      "type": "text",
+      "id": "roast_size",
+      "label": "Roast / size",
+      "default": "Medium / 12 oz"
+    },
+    {
+      "type": "url",
+      "id": "details_link",
+      "label": "Details link override"
+    },
+    {
+      "type": "text",
+      "id": "details_label",
+      "label": "Details link label",
+      "default": "View Full Details →"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_note",
+      "label": "Brand note",
+      "default": "The same coffee that defines the bar should look good on the shelf and brew cleanly at home. The bean lineup is meant to feel like part of the cafe, not a separate store."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Bag Spotlight"
+    }
+  ]
+}
+{% endschema %}
